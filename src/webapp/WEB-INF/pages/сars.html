@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Список автомобилей</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 15px;
+        }
+
+        .filter-form {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .filter-form input {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            margin-right: 10px;
+            width: 100px;
+        }
+
+        .filter-form button {
+            padding: 10px 20px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .filter-form button:hover {
+            background-color: #0056b3;
+        }
+
+        .cars-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        .car-card {
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 20px;
+            background-color: white;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .car-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .car-model {
+            font-size: 1.4em;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        .car-brand {
+            color: #7f8c8d;
+            font-size: 1.1em;
+            margin-bottom: 8px;
+        }
+
+        .car-year {
+            color: #e74c3c;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .no-cars {
+            text-align: center;
+            color: #7f8c8d;
+            font-style: italic;
+            padding: 40px;
+            grid-column: 1 / -1;
+        }
+
+        .count-info {
+            text-align: center;
+            color: #666;
+            margin-bottom: 20px;
+            font-size: 0.9em;
+        }
+
+        .reset-link {
+            display: inline-block;
+            margin-top: 10px;
+            color: #007bff;
+            text-decoration: none;
+        }
+
+        .reset-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>🏎️ Каталог автомобилей</h1>
+
+    <!-- Форма для фильтрации по количеству -->
+    <div class="filter-form">
+        <form method="get" action="/cars">
+            <label for="count">Показать первые:</label>
+            <input type="number"
+                   id="count"
+                   name="count"
+                   min="1"
+                   th:value="${param.count != null ? param.count : ''}"
+                   placeholder="число">
+            <button type="submit">Применить</button>
+        </form>
+
+        <!-- Ссылка для сброса фильтра -->
+        <div th:if="${param.count != null}">
+            <a href="/cars" class="reset-link">Показать все автомобили</a>
+        </div>
+    </div>
+
+    <!-- Информация о количестве отображаемых автомобилей -->
+    <div class="count-info" th:if="${param.count != null}">
+        Показано: <span th:text="${cars.size()}"></span> из <span th:text="${cars.size()}"></span> автомобилей
+    </div>
+
+    <!-- Сетка автомобилей -->
+    <div class="cars-grid">
+        <!-- Если список автомобилей пуст -->
+        <div class="no-cars" th:if="${cars.isEmpty()}">
+            <p>Автомобили не найдены</p>
+        </div>
+
+        <!-- Для каждого автомобиля в списке -->
+        <div class="car-card" th:each="car : ${cars}">
+            <div class="car-model" th:text="${car.model}">Модель</div>
+            <div class="car-brand">
+                <strong>Производитель:</strong>
+                <span th:text="${car.brand}">Бренд</span>
+            </div>
+            <div class="car-year">
+                <strong>Год выпуска:</strong>
+                <span th:text="${car.year}">Год</span>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
